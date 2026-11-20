@@ -1,6 +1,11 @@
 use macroquad::prelude::*;
 use macroquad_tiled::Map;
 
+pub struct View {
+    pub scale: f32,
+    pub offset: Vec2,
+}
+
 pub struct GameMap {
     pub map: Map,
     pub width: f32,
@@ -15,23 +20,33 @@ impl GameMap {
         Ok(GameMap { map, width, height })
     }
 
-    pub fn draw(&self, scale: f32, offset_x: f32, offset_y: f32) {
-        for (_layer, layer) in &self.map.layers {
+    pub fn view(&self) -> View {
+        let scale = (screen_width() / self.width).min(screen_height() / self.height);
+        let offset = vec2(
+            (screen_width() - self.width * scale) / 2.0,
+            (screen_height() - self.height * scale) / 2.0,
+        );
+        View { scale, offset }
+    }
+
+    pub fn draw(&self, view: &View) {
+        let tw = self.map.raw_tiled_map.tilewidth as f32 * view.scale;
+        let th = self.map.raw_tiled_map.tileheight as f32 * view.scale;
+
+        for (_name, layer) in &self.map.layers {
             for y in 0..layer.height {
                 for x in 0..layer.width {
                     let idx = (y * layer.width + x) as usize;
-                    if let Some(tile) = &layer.data.get(idx).and_then(|t| t.as_ref()) {
-                        let tw = self.map.raw_tiled_map.tilewidth as f32 * scale;
-                        let th = self.map.raw_tiled_map.tileheight as f32 * scale;
+                    if let Some(tile) = layer.data.get(idx).and_then(|t| t.as_ref()) {
                         self.map.spr(
                             &tile.tileset,
                             tile.id,
-                            Rect {
-                                x: offset_x + x as f32 * tw,
-                                y: offset_y + y as f32 * th,
-                                w: tw,
-                                h: th,
-                            }
+                            Rect::new(
+                                view.offset.x + x as f32 * tw,
+                                view.offset.y + y as f32 * th,
+                                tw,
+                                th,
+                            ),
                         );
                     }
                 }
@@ -40,7 +55,7 @@ impl GameMap {
     }
 }
 
-pub async fn load_map(path: &str) -> Result<Map, Box<dyn std::error::Error>> {
+async fn load_map(path: &str) -> Result<Map, Box<dyn std::error::Error>> {
     use std::path::Path;
     let content = std::fs::read_to_string(path)?;
     let dir = Path::new(path).parent().unwrap();
