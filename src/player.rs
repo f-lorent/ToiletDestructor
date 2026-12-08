@@ -1,11 +1,12 @@
 use crate::game::Movement;
 use crate::map::{GameMap, View};
+use crate::player::Class::Cleaner;
 use macroquad::prelude::Rect;
 use macroquad::{color, shapes::draw_rectangle};
 use rand::prelude::*;
 
 const TILE_SIZE: f32 = 16.0;
-
+const HITBOX_CATCHED: f32 = 10.0;
 const COLLISION: [u32; 600] = [
     639, 639, 639, 639, 639, 639, 0, 0, 639, 639, 639, 639, 639, 639, 639, 639, 639, 639, 639, 639,
     639, 639, 639, 639, 639, 639, 639, 639, 639, 639, 639, 0, 0, 0, 0, 639, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -47,7 +48,7 @@ pub enum Class {
 pub struct Caracter {
     class: Class,
     pub position: Position,
-    moving: bool,
+    pub moving: bool,
 }
 
 fn tiles_to_pixel(tiles: f32) -> f32 {
@@ -103,16 +104,20 @@ impl Caracter {
                 position: Position {
                     x: tiles_to_pixel(cleaner_pos.x),
                     y: tiles_to_pixel(cleaner_pos.y),
-                    speed: 5.0,
+                    speed: 30.0,
                 },
                 moving,
             },
         }
     }
 
-    pub fn cleaner_auto_moving(target: Position, current_position: Position) -> Movement {
+    pub fn get_position(&self) -> &Position {
+        &self.position
+    }
+
+    pub fn cleaner_auto_moving(&self, target: &Position, current_position: &Position) -> Movement {
         let dx = target.x - current_position.x;
-        let dy = target.y - current_position.x;
+        let dy = target.y - current_position.y;
 
         let movement: Movement;
 
@@ -132,6 +137,12 @@ impl Caracter {
         movement
     }
 
+    pub fn is_player_catched(&self, cleaner: &Position) -> bool {
+        let norm =
+            ((cleaner.x - self.position.x).powi(2) + (cleaner.y - self.position.y).powi(2)).sqrt();
+        if norm < HITBOX_CATCHED { true } else { false }
+    }
+
     fn hitbox(&self, x: f32, y: f32) -> Rect {
         let margin = 1.0;
         Rect::new(
@@ -142,18 +153,19 @@ impl Caracter {
         )
     }
 
-    pub fn caracter_update(&mut self, movement: Option<Movement>, dt: f32, map: &GameMap) {
+    pub fn caracter_update(&mut self, movement: Movement, dt: f32, map: &GameMap) {
         if !self.moving {
+            println!("Vous avez perdu");
             return;
         }
-        let Some(m) = movement else { return };
 
         let step = self.position.speed * dt;
-        let (dx, dy) = match m {
+        let (dx, dy) = match movement {
             Movement::Up => (0.0, -step),
             Movement::Down => (0.0, step),
             Movement::Left => (-step, 0.0),
             Movement::Right => (step, 0.0),
+            Movement::IDLE => (0.0, 0.0),
         };
 
         let new_x = self.position.x + dx;

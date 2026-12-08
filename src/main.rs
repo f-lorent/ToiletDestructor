@@ -31,6 +31,23 @@ async fn main() -> Result<(), String> {
         let dt = get_frame_time();
 
         caracters.main_c.caracter_update(movement, dt, game.map());
+
+        let cleaner_movement = caracters.cleaners.cleaner_auto_moving(
+            caracters.main_c.get_position(),
+            caracters.cleaners.get_position(),
+        );
+        caracters
+            .cleaners
+            .caracter_update(cleaner_movement, dt, game.map());
+
+        if caracters
+            .main_c
+            .is_player_catched(caracters.cleaners.get_position())
+        {
+            caracters.main_c.moving = false;
+        }
+
+        game.draw(&caracters.main_c, &caracters.cleaners);
         next_frame().await;
     }
 }

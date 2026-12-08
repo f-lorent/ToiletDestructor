@@ -9,6 +9,7 @@ pub enum Movement {
     Right,
     Up,
     Down,
+    IDLE,
 }
 
 pub struct Game {
@@ -28,17 +29,17 @@ impl Game {
         cleaner.caracter_draw(&view);
     }
 
-    pub fn get_movement() -> Option<Movement> {
+    pub fn get_movement() -> Movement {
         if is_key_down(KeyCode::Right) {
-            Some(Movement::Right)
+            Movement::Right
         } else if is_key_down(KeyCode::Left) {
-            Some(Movement::Left)
+            Movement::Left
         } else if is_key_down(KeyCode::Down) {
-            Some(Movement::Down)
+            Movement::Down
         } else if is_key_down(KeyCode::Up) {
-            Some(Movement::Up)
+            Movement::Up
         } else {
-            None
+            Movement::IDLE
         }
     }
 
