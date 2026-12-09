@@ -30,12 +30,13 @@ async fn main() -> Result<(), String> {
         let movement = Game::get_movement();
         let dt = get_frame_time();
 
-        caracters.main_c.caracter_update(movement, dt, game.map());
+        if caracters.main_c.caracter_update(movement, dt, game.map()) {
+            caracters.cleaners.moving = true
+        }
 
-        let cleaner_movement = caracters.cleaners.cleaner_auto_moving(
-            caracters.main_c.get_position(),
-            caracters.cleaners.get_position(),
-        );
+        let cleaner_movement = caracters
+            .cleaners
+            .cleaner_auto_moving(caracters.main_c.get_position());
         caracters
             .cleaners
             .caracter_update(cleaner_movement, dt, game.map());

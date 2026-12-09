@@ -1,12 +1,17 @@
+use std::thread::sleep;
+use std::time::Duration;
+
 use crate::game::Movement;
 use crate::map::{GameMap, View};
-use crate::player::Class::Cleaner;
-use macroquad::prelude::Rect;
-use macroquad::{color, shapes::draw_rectangle};
+use macroquad::prelude::{
+    DrawTextureParams, FilterMode, Rect, Texture2D, WHITE, draw_texture_ex, load_texture, vec2,
+};
 use rand::prelude::*;
 
 const TILE_SIZE: f32 = 16.0;
 const HITBOX_CATCHED: f32 = 10.0;
+const TOILET_X: f32 = 29.0;
+const TOILET_Y: f32 = 3.0;
 const COLLISION: [u32; 600] = [
     639, 639, 639, 639, 639, 639, 0, 0, 639, 639, 639, 639, 639, 639, 639, 639, 639, 639, 639, 639,
     639, 639, 639, 639, 639, 639, 639, 639, 639, 639, 639, 0, 0, 0, 0, 639, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -49,6 +54,8 @@ pub struct Caracter {
     class: Class,
     pub position: Position,
     pub moving: bool,
+    texture: Texture2D,
+    last_position: Position,
 }
 
 fn tiles_to_pixel(tiles: f32) -> f32 {
@@ -80,6 +87,20 @@ impl Caracter {
     pub fn new(class: Class) -> Self {
         let moving = true;
         let cleaner_pos = random_tiles_cleaners();
+        let last_position: Position = Position {
+            x: 0.0,
+            y: 0.0,
+            speed: 0.0,
+        };
+
+        let bytes: &[u8] = match class {
+            Class::Player => include_bytes!("../assets/bob.png"),
+            Class::NPC => include_bytes!("../assets/adam.png"),
+            Class::Cleaner => include_bytes!("../assets/adam.png"),
+        };
+        let texture = Texture2D::from_file_with_format(bytes, None);
+        texture.set_filter(FilterMode::Nearest);
+
         match class {
             Class::Player => Caracter {
                 class,
@@ -89,6 +110,8 @@ impl Caracter {
                     speed: 60.0,
                 },
                 moving,
+                texture,
+                last_position,
             },
             Class::NPC => Caracter {
                 class,
@@ -98,6 +121,8 @@ impl Caracter {
                     speed: 2.0,
                 },
                 moving,
+                texture,
+                last_position,
             },
             Class::Cleaner => Caracter {
                 class,
@@ -106,7 +131,9 @@ impl Caracter {
                     y: tiles_to_pixel(cleaner_pos.y),
                     speed: 30.0,
                 },
-                moving,
+                moving: false,
+                texture,
+                last_position,
             },
         }
     }
@@ -115,26 +142,36 @@ impl Caracter {
         &self.position
     }
 
-    pub fn cleaner_auto_moving(&self, target: &Position, current_position: &Position) -> Movement {
-        let dx = target.x - current_position.x;
-        let dy = target.y - current_position.y;
+    pub fn cleaner_auto_moving(&mut self, target: &Position) -> Movement {
+        let dx = target.x - self.position.x;
+        let dy = target.y - self.position.y;
 
-        let movement: Movement;
-
-        if dx.abs() > dy.abs() {
-            movement = if dx > 0.0 {
-                Movement::Right
-            } else {
-                Movement::Left
-            }
+        let horizontal = if dx > 0.0 {
+            Movement::Right
         } else {
-            movement = if dy > 0.0 {
-                Movement::Down
-            } else {
-                Movement::Up
-            }
+            Movement::Left
         };
-        movement
+        let vertical = if dy > 0.0 {
+            Movement::Down
+        } else {
+            Movement::Up
+        };
+
+        let blocked =
+            self.last_position.x == self.position.x && self.last_position.y == self.position.y;
+
+        self.last_position.x = self.position.x;
+        self.last_position.y = self.position.y;
+
+        let prefer_horizontal = dx.abs() > dy.abs();
+
+        let go_horizontal = if blocked {
+            !prefer_horizontal
+        } else {
+            prefer_horizontal
+        };
+
+        if go_horizontal { horizontal } else { vertical }
     }
 
     pub fn is_player_catched(&self, cleaner: &Position) -> bool {
@@ -153,10 +190,9 @@ impl Caracter {
         )
     }
 
-    pub fn caracter_update(&mut self, movement: Movement, dt: f32, map: &GameMap) {
+    pub fn caracter_update(&mut self, movement: Movement, dt: f32, map: &GameMap) -> bool {
         if !self.moving {
-            println!("Vous avez perdu");
-            return;
+            return false;
         }
 
         let step = self.position.speed * dt;
@@ -177,16 +213,35 @@ impl Caracter {
         if !map.is_blocked(self.hitbox(self.position.x, new_y)) {
             self.position.y = new_y;
         }
+
+        let norm = ((tiles_to_pixel(TOILET_X) - self.position.x).powi(2)
+            + (tiles_to_pixel(TOILET_Y) - self.position.y).powi(2))
+        .sqrt();
+
+        if norm < 32.0 {
+            //sleep(Duration::from_secs(5));
+            true
+        } else {
+            false
+        }
     }
 
     pub fn caracter_draw(&self, view: &View) {
         let x = view.offset.x + self.position.x * view.scale;
         let y = view.offset.y + self.position.y * view.scale;
-        let size = TILE_SIZE * view.scale;
-        match self.class {
-            Class::Player => draw_rectangle(x, y, size, size, color::BLUE),
-            Class::Cleaner => draw_rectangle(x, y, size, size, color::RED),
-            Class::NPC => draw_rectangle(x, y, size, size, color::BLACK),
-        }
+
+        let w = TILE_SIZE * view.scale;
+        let h = TILE_SIZE * 2.0 * view.scale;
+
+        draw_texture_ex(
+            &self.texture,
+            x,
+            y - TILE_SIZE * view.scale,
+            WHITE,
+            DrawTextureParams {
+                dest_size: Some(vec2(w, h)),
+                ..Default::default()
+            },
+        );
     }
 }
