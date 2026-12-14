@@ -2,6 +2,14 @@ use macroquad::prelude::*;
 use macroquad_tiled::Map;
 
 const COLLISION_LAYER: &str = "collision";
+const INFO_FONT_SIZE: f32 = 28.0;
+const INFO_PADDING: f32 = 8.0;
+const SIDE_LABEL_SIZE: f32 = 18.0;
+const SIDE_VALUE_SIZE: f32 = 24.0;
+const SIDE_PADDING: f32 = 10.0;
+const SIDE_MARGIN: f32 = 10.0;
+const SIDE_ENTRY_GAP: f32 = 12.0;
+const SIDE_TOP: f32 = 250.0;
 
 pub struct View {
     pub scale: f32,
@@ -109,4 +117,68 @@ async fn load_map(path: &str) -> Result<Map, Box<dyn std::error::Error>> {
         }
     }
     Ok(macroquad_tiled::load_map(&content, &textures, &[])?)
+}
+
+pub fn print_information(text: &str) {
+    let dims = measure_text(text, None, INFO_FONT_SIZE as u16, 1.0);
+
+    // Background bar
+    let bar_height = dims.height + INFO_PADDING * 2.0;
+    draw_rectangle(
+        0.0,
+        0.0,
+        screen_width(),
+        bar_height,
+        Color::new(0.0, 0.0, 0.0, 0.6),
+    );
+
+    // Text, centered horizontally
+    draw_text(
+        text,
+        (screen_width() - dims.width) / 2.0,
+        INFO_PADDING + dims.offset_y,
+        INFO_FONT_SIZE,
+        WHITE,
+    );
+}
+
+pub fn print_side_information(nb_time: &str, explanation: &str) {
+    let entries = [("Nb of time", nb_time), ("Explanation", explanation)];
+
+    // Panel width = widest label or value
+    let mut content_width: f32 = 0.0;
+    for (label, value) in &entries {
+        let lw = measure_text(label, None, SIDE_LABEL_SIZE as u16, 1.0).width;
+        let vw = measure_text(value, None, SIDE_VALUE_SIZE as u16, 1.0).width;
+        content_width = content_width.max(lw).max(vw);
+    }
+
+    let panel_w = content_width + SIDE_PADDING * 2.0;
+    let entry_h = SIDE_LABEL_SIZE + 2.0 + SIDE_VALUE_SIZE;
+    let panel_h = entries.len() as f32 * entry_h
+        + (entries.len() as f32 - 1.0) * SIDE_ENTRY_GAP
+        + SIDE_PADDING * 2.0;
+
+    let x = screen_width() - panel_w - SIDE_MARGIN;
+
+    // Background
+    draw_rectangle(
+        x,
+        SIDE_TOP,
+        panel_w,
+        panel_h,
+        Color::new(0.0, 0.0, 0.0, 0.6),
+    );
+
+    // Entries
+    let mut y = SIDE_TOP + SIDE_PADDING;
+    for (label, value) in &entries {
+        y += SIDE_LABEL_SIZE;
+        draw_text(label, x + SIDE_PADDING, y, SIDE_LABEL_SIZE, YELLOW);
+
+        y += 2.0 + SIDE_VALUE_SIZE;
+        draw_text(value, x + SIDE_PADDING, y, SIDE_VALUE_SIZE, WHITE);
+
+        y += SIDE_ENTRY_GAP;
+    }
 }
