@@ -1,10 +1,7 @@
-use std::thread::sleep;
-use std::time::Duration;
-
 use crate::game::Movement;
 use crate::map::{GameMap, View};
 use macroquad::prelude::{
-    DrawTextureParams, FilterMode, Rect, Texture2D, WHITE, draw_texture_ex, load_texture, vec2,
+    DrawTextureParams, FilterMode, Rect, Texture2D, WHITE, draw_texture_ex, vec2,
 };
 use rand::prelude::*;
 
@@ -48,7 +45,6 @@ pub struct Position {
 
 pub enum Class {
     Player,
-    NPC,
     Cleaner,
 }
 
@@ -65,8 +61,8 @@ pub fn tiles_to_pixel(tiles: f32) -> f32 {
 }
 
 fn random_tiles_cleaners() -> Position {
-    let mut x: i32 = 0;
-    let mut y: i32 = 0;
+    let x: i32;
+    let y: i32;
 
     let mut r = rand::rng().random_range(0..=600);
 
@@ -95,7 +91,6 @@ impl Caracter {
 
         let bytes: &[u8] = match class {
             Class::Player => include_bytes!("../assets/bob.png"),
-            Class::NPC => include_bytes!("../assets/adam.png"),
             Class::Cleaner => include_bytes!("../assets/adam.png"),
         };
         let texture = Texture2D::from_file_with_format(bytes, None);
@@ -108,17 +103,6 @@ impl Caracter {
                     x: 0.0,
                     y: tiles_to_pixel(15.0),
                     speed: 100.0,
-                },
-                moving,
-                texture,
-                last_position,
-            },
-            Class::NPC => Caracter {
-                class,
-                position: Position {
-                    x: 0.0,
-                    y: 0.0,
-                    speed: 2.0,
                 },
                 moving,
                 texture,

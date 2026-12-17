@@ -1,8 +1,6 @@
-use crate::map::{GameMap, View};
+use crate::map::GameMap;
 use crate::player::Caracter;
 use macroquad::prelude::*;
-
-const TILE_SIZE: f32 = 16.0;
 
 pub enum Movement {
     Left,
