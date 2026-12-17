@@ -25,7 +25,6 @@ fn init() -> Result<PlayerOfTheGame, String> {
 async fn main() -> Result<(), String> {
     let mut caracters = init()?;
     let game = Game::new("assets/map_entrance.tmj").await.expect("Erreur");
-
     loop {
         clear_background(DARKGRAY);
 
