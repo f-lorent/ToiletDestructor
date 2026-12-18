@@ -122,6 +122,10 @@ impl Caracter {
         }
     }
 
+    pub fn get_class(&self) -> &Class {
+        &self.class
+    }
+
     pub fn get_position(&self) -> &Position {
         &self.position
     }
@@ -156,12 +160,6 @@ impl Caracter {
         };
 
         if go_horizontal { horizontal } else { vertical }
-    }
-
-    pub fn is_cleaner_in_toilet(&self) -> bool {
-        let norm =
-            ((TOILET_X - self.position.x).powi(2) + (TOILET_Y - self.position.y).powi(2)).sqrt();
-        if norm < TOILET_RANGE { true } else { false }
     }
 
     pub fn is_player_catched(&self, cleaner: &Position) -> bool {
