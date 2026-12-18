@@ -79,6 +79,16 @@ fn random_tiles_cleaners() -> Position {
     }
 }
 
+pub trait Drawable {
+    fn draw(&self, view: &View);
+}
+
+impl Drawable for Caracter {
+    fn draw(&self, view: &View) {
+        self.caracter_draw(view); // réutilise ta méthode existante
+    }
+}
+
 impl Caracter {
     pub fn new(class: Class) -> Self {
         let moving = true;

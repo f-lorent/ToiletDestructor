@@ -86,7 +86,7 @@ async fn main() -> Result<(), String> {
             return Ok(());
         }
 
-        game.draw(&caracters.main_c, &caracters.cleaners);
+        game.draw(&[&caracters.main_c, &caracters.cleaners]);
         print_information("Casse les toilettes");
         //print_side_information(&compteur.to_string(), "");
         next_frame().await;

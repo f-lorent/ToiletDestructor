@@ -1,5 +1,5 @@
 use crate::map::GameMap;
-use crate::player::Caracter;
+use crate::player::Drawable;
 use macroquad::prelude::*;
 
 pub enum Movement {
@@ -20,11 +20,12 @@ impl Game {
         Ok(Self { map })
     }
 
-    pub fn draw(&self, joueur: &Caracter, cleaner: &Caracter) {
+    pub fn draw(&self, entities: &[&dyn Drawable]) {
         let view = self.map.view();
         self.map.draw(&view);
-        joueur.caracter_draw(&view);
-        cleaner.caracter_draw(&view);
+        for e in entities {
+            e.draw(&view);
+        }
     }
 
     pub fn draw_game_over(time: f32, best_time: f32) {
