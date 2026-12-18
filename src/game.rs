@@ -12,12 +12,16 @@ pub enum Movement {
 
 pub struct Game {
     map: GameMap,
+    game_over: bool,
 }
 
 impl Game {
     pub async fn new(map_path: &str) -> Result<Self, String> {
         let map = GameMap::new(map_path).await?;
-        Ok(Self { map })
+        Ok(Self {
+            map,
+            game_over: false,
+        })
     }
 
     pub fn draw(&self, joueur: &Caracter, cleaner: &Caracter) {
@@ -25,6 +29,22 @@ impl Game {
         self.map.draw(&view);
         joueur.caracter_draw(&view);
         cleaner.caracter_draw(&view);
+    }
+
+    pub fn draw_game_over() {
+        clear_background(BLACK);
+
+        let text = "Vous avez été touché ! Fin de partie";
+        let font_size = 40;
+        let dims = measure_text(text, None, font_size, 1.0);
+
+        draw_text(
+            text,
+            (screen_width() - dims.width) / 2.0,
+            (screen_height() + dims.height) / 2.0,
+            font_size as f32,
+            RED,
+        );
     }
 
     pub fn get_movement() -> Movement {

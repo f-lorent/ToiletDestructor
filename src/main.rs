@@ -25,6 +25,7 @@ fn init() -> Result<PlayerOfTheGame, String> {
 async fn main() -> Result<(), String> {
     let mut caracters = init()?;
     let game = Game::new("assets/map_entrance.tmj").await.expect("Erreur");
+
     loop {
         clear_background(DARKGRAY);
 
@@ -48,6 +49,12 @@ async fn main() -> Result<(), String> {
             .is_player_catched(caracters.cleaners.get_position())
         {
             caracters.main_c.moving = false;
+            let start = get_time();
+            while get_time() - start < 2.0 {
+                Game::draw_game_over();
+                next_frame().await;
+            }
+            return Ok(());
         }
 
         game.draw(&caracters.main_c, &caracters.cleaners);

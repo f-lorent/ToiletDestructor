@@ -19,6 +19,6 @@ Cependant, dans le cas d'obstacles on peut arriver à la situation où le chasse
 
 # Utilisation de l'IA
 
-Le fichier maps.rs a été entierement développé par l'IA agentique (Mistral vibe + GLM) afin de donner des fonctions pouvant être appelé pour l'implémentation
+Le fichier maps.rs a été entierement développé par l'IA agentique (Mistral vibe + GLM) afin de donner des fonctions pouvant être appelées pour l'implémentation
 
-L'IA générative en version web a été utilisé pour de l'aide, du debug ou des utilisations dans certains cas.
+L'IA générative en version web a été utilisé pour de l'aide, du debug ou des refactorisations dans certains cas.
